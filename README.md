@@ -16,3 +16,14 @@ python -m pytest -q
 환경변수: `EASYCAL_DB`(기본 data/easycal.db), `PUBLIC_URL`(구독 주소 앞부분), `EASYCAL_SECURE`(기본 1, 쿠키 Secure).
 
 네이버 공유 페이지의 비공식 내부 데이터(`__APOLLO_STATE__`)를 읽으므로 약관·구조 변경 위험이 있다. 공유 링크 token 은 저장·출력하지 않는다.
+
+## AWS Lightsail 배포
+
+1. Lightsail 인스턴스 생성(서울, Ubuntu, 가장 작은 요금제), 고정 IP 연결, 네트워킹에서 HTTPS(443) 포트 열기(HTTP 80 도 유지).
+2. 브라우저 SSH 접속 후:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/10000sun/easycal/main/deploy/setup.sh | sudo bash
+   ```
+   도메인이 있으면 끝에 `-s -- 내도메인`. 없으면 `IP.sslip.io` 주소로 https 가 붙는다.
+3. 업데이트: `cd /opt/easycal && sudo git pull && sudo systemctl restart easycal`
+4. 데이터: `/opt/easycal/data/easycal.db` (Lightsail 스냅샷으로 백업)
