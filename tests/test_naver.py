@@ -152,6 +152,16 @@ def test_size_limit(monkeypatch):
         naver._get(DATA)
 
 
+def test_gzip_response(monkeypatch):
+    """실제 _get 이 gzip 응답을 한 번만 푼다(서버에서 '연결하지 못했습니다'로 실패했던 경우)."""
+    import gzip
+    body = gzip.compress(html(state()).encode())
+    real = httpx.Client
+    monkeypatch.setattr(naver.httpx, "Client", lambda **kw: real(transport=httpx.MockTransport(
+        lambda r: httpx.Response(200, content=body, headers={"content-encoding": "gzip"})), **kw))
+    assert "__APOLLO_STATE__" in naver._get(DATA).text
+
+
 def test_api_flow(fake, tmp_path, monkeypatch):
     monkeypatch.setenv("EASYCAL_DB", str(tmp_path / "t.db"))
     monkeypatch.setenv("EASYCAL_SECURE", "0")

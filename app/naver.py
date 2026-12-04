@@ -40,7 +40,9 @@ def _get(url: str) -> httpx.Response:
                 body += chunk
                 if len(body) > MAX_BYTES:
                     raise BookingError("응답이 너무 큽니다")
-            return httpx.Response(r.status_code, headers=r.headers, content=body)
+            # iter_bytes 는 이미 압축을 푼 값이다: 압축 헤더를 남기면 .text 에서 다시 풀다 실패한다
+            headers = {k: v for k, v in r.headers.items() if k.lower() not in ("content-encoding", "content-length")}
+            return httpx.Response(r.status_code, headers=headers, content=body)
 
 
 def _fetch(url: str) -> httpx.Response:
