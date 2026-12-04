@@ -129,8 +129,19 @@ function screen(setup) {
   $("relink").hidden = setup;
   if (!setup) { showAuto(); if (pending) { check(pending); pending = ""; } else readClipboard(false); }
 }
-// 아이폰 사파리(홈 화면 앱 아님)에서 구독하면 홈 화면 앱과 다른 캘린더가 된다
-$("ios-tip").hidden = !(/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone);
+// 홈 화면 앱이 아니면(그냥 링크로 열었으면) 설치 안내를 띄운다. 안드로이드는 설치 창을 바로, 아이폰은 방법 안내(웹에서 직접 설치 불가)
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+let installEvt = null;
+if (!standalone && ios) $("install").hidden = false;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; if (!standalone) $("install").hidden = false; });
+addEventListener("appinstalled", () => { $("install").hidden = true; });
+$("install-btn").onclick = async () => {
+  if (installEvt) { installEvt.prompt(); if ((await installEvt.userChoice).outcome === "accepted") $("install").hidden = true; installEvt = null; }
+  else $("ios-guide").hidden = false;
+};
+$("ios-close").onclick = () => { $("ios-guide").hidden = true; };
+
 $("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(false); };
 $("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
 

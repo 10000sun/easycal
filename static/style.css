@@ -69,3 +69,13 @@ li.empty { justify-content: center; color: var(--muted); font-size: 14px; paddin
 .foot a { color: var(--muted); font-size: 14px; font-weight: 600; } .foot p { margin: 10px 8px 0; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .light-link { color: #a9abb3; display: block; margin: 6px auto 0; }
+
+.install { max-width: 524px; margin: 10px auto 0; display: flex; align-items: center; gap: 12px; background: var(--ink); color: #fff; border-radius: 18px; padding: 12px 12px 12px 18px; }
+@media (max-width: 560px) { .install { margin: 10px 18px 0; } }
+.install span { flex: 1; } .install b { display: block; font-size: 15px; } .install small { color: #a9abb3; font-size: 12px; }
+.install button { background: var(--accent); color: #fff; font-weight: 700; border-radius: 12px; min-height: 44px; padding: 0 18px; }
+.sheet { position: fixed; inset: 0; background: rgba(22,24,29,.55); display: flex; flex-direction: column; justify-content: flex-end; z-index: 10; }
+.sheet-box { background: #fff; border-radius: 24px 24px 0 0; padding: 24px 22px calc(env(safe-area-inset-bottom) + 20px); }
+.sheet-box > b { font-size: 19px; } .sheet-box ol { padding-left: 20px; line-height: 2; } .sheet-box p { color: var(--muted); font-size: 14px; }
+.share { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: #2f6bff; }
+.share svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
