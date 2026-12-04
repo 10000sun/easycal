@@ -12,11 +12,16 @@ async function api(path, opts = {}) {
 
 function say(text, err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
 
-function when(s, e) {
-  const d = new Date(s), t = (v) => v.slice(11, 16);
-  const day = `${d.getMonth() + 1}월 ${d.getDate()}일(${DAYS[d.getDay()]})`;
-  return `${day} ${t(s)}${e && e !== s ? ` ~ ${e.slice(0, 10) === s.slice(0, 10) ? t(e) : e.replace("T", " ")}` : ""}`;
+function dateBlock(s) {
+  const d = new Date(s), el = document.createElement("div");
+  el.className = "date";
+  el.append(...[`${d.getMonth() + 1}월`, d.getDate(), DAYS[d.getDay()] + "요일"].map((v, i) => {
+    const x = document.createElement(i === 1 ? "b" : "small"); x.textContent = v; return x;
+  }));
+  return el;
 }
+
+function time(s, e) { return s.slice(11, 16) + (e && e !== s ? ` – ${e.slice(0, 10) === s.slice(0, 10) ? e.slice(11, 16) : e.replace("T", " ")}` : ""); }
 
 async function check(text) {
   const m = (text || "").match(LINK);
@@ -32,8 +37,10 @@ async function check(text) {
 function show(ev) {
   current = ev;
   $("p-title").textContent = ev.title;
-  $("p-when").textContent = when(ev.start, ev.end);
-  $("p-where").textContent = ev.location ? "📍 " + ev.location : "";
+  const blk = dateBlock(ev.start).children;
+  [$("p-mon").textContent, $("p-day").textContent, $("p-dow").textContent] = [...blk].map((x) => x.textContent);
+  $("p-when").textContent = time(ev.start, ev.end);
+  $("p-where").textContent = ev.location || "";
   $("p-memo").textContent = ev.memo;
   $("p-warn").hidden = !ev.warning;
   $("p-warn").textContent = ev.warning || "";
@@ -50,17 +57,19 @@ async function load() {
   const fill = (ul, rows) => {
     ul.replaceChildren(...rows.map((ev) => {
       const li = document.createElement("li"), div = document.createElement("div");
+      div.className = "info";
       const b = document.createElement("b"), small = document.createElement("small"), del = document.createElement("button");
+      b.className = "t"; small.className = "s";
       b.textContent = ev.title;
-      small.textContent = when(ev.start, ev.end) + (ev.location ? " · " + ev.location : "");
+      small.textContent = time(ev.start, ev.end) + (ev.location ? " · " + ev.location : "");
       del.textContent = "✕";
       del.setAttribute("aria-label", ev.title + " 삭제");
       del.onclick = async () => { if (confirm("이 일정을 삭제할까요?")) { await api(`/api/events/${ev.id}`, { method: "DELETE" }); load(); } };
       div.append(b, small);
-      li.append(div, del);
+      li.append(dateBlock(ev.start), div, del);
       return li;
     }));
-    if (!rows.length) ul.innerHTML = '<li class="empty">없음</li>';
+    if (!rows.length) ul.innerHTML = `<li class="empty">${ul.id === "list" ? "아직 추가한 예약이 없어요" : "없음"}</li>`;
   };
   fill($("list"), all.filter((e) => e.end >= now));
   fill($("past"), all.filter((e) => e.end < now).reverse());

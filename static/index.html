@@ -3,56 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#03c75a">
+<meta name="theme-color" content="#f6f5f2">
 <title>이지캘</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>이지캘</h1><p>예약 링크를 복사하면 일정으로 바꿔 드려요</p></header>
+<header><span class="logo">easycal<i></i></span></header>
 <main>
-  <section id="setup" class="card" hidden>
-    <h2>먼저 폰 캘린더를 연결해 주세요</h2>
-    <p class="hint">아래 주소를 구글·아이폰 캘린더에 <b>구독</b>으로 한 번 넣어 두면, 여기서 추가한 예약이 폰 캘린더에 자동으로 나타납니다(앱에 따라 반영까지 몇 시간 걸릴 수 있음). 주소는 비밀번호처럼 남에게 알려 주지 마세요.</p>
-    <div class="row">
-      <a id="webcal" class="btn ghost">아이폰</a>
-      <a id="gcal" class="btn ghost" target="_blank" rel="noopener">구글</a>
-      <button id="copy-ical" class="ghost">주소 복사</button>
+  <section id="setup" hidden>
+    <p class="eyebrow">시작하기 전에</p>
+    <h1>예약이 저절로<br>폰 캘린더에</h1>
+    <p class="lead">쓰는 캘린더를 골라 한 번만 구독해 두세요. 이후 추가한 예약은 자동으로 나타납니다.</p>
+    <div class="tiles">
+      <a id="webcal" class="tile"><span class="ico">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+        <span><b>iPhone 캘린더</b><small>캘린더 앱에서 구독 추가</small></span><em>›</em></a>
+      <a id="gcal" class="tile" target="_blank" rel="noopener"><span class="ico g">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="4"/><path d="M3 9h18M8 2v4M16 2v4"/></svg></span>
+        <span><b>Google 캘린더</b><small>안드로이드·PC 공통</small></span><em>›</em></a>
     </div>
-    <button id="start" class="primary wide">연결했어요, 시작하기</button>
+    <button id="copy-ical" class="link">다른 캘린더 앱 — 구독 주소 복사</button>
+    <p class="note">구독 주소는 비밀번호처럼 남에게 알려 주지 마세요. 앱에 따라 반영까지 몇 시간 걸릴 수 있어요.</p>
+    <div class="dock"><button id="start" class="primary">연결했어요</button></div>
   </section>
-<div id="app" hidden>
-  <section class="card">
-    <button id="paste" class="primary">📋 복사한 링크 붙여넣기</button>
-    <form id="form">
-      <label for="link" class="sr">예약 링크</label>
-      <input id="link" type="url" inputmode="url" placeholder="https://naver.me/… 직접 붙여넣기" autocomplete="off">
-      <button>확인</button>
-    </form>
+
+  <div id="app" hidden>
+    <section class="hero">
+      <h1>예약 링크를<br>복사해 오세요</h1>
+      <p>네이버 예약의 <b>공유</b> → <b>링크 복사</b> 후 돌아오면 바로 읽어요.</p>
+      <button id="paste" class="primary light">복사한 링크 붙여넣기</button>
+      <form id="form">
+        <label for="link" class="sr">예약 링크</label>
+        <input id="link" type="url" inputmode="url" placeholder="또는 여기에 직접 붙여넣기" autocomplete="off">
+        <button aria-label="확인">→</button>
+      </form>
+    </section>
     <p id="msg" role="status" aria-live="polite"></p>
-  </section>
 
-  <section id="preview" class="card" hidden>
-    <h2 id="p-title"></h2>
-    <p id="p-warn" class="warn" hidden></p>
-    <p id="p-when" class="when"></p>
-    <p id="p-where"></p>
-    <pre id="p-memo"></pre>
-    <div class="row">
-      <button id="cancel" class="ghost">취소</button>
-      <button id="save" class="primary">캘린더에 추가</button>
-    </div>
-  </section>
+    <section id="preview" class="ticket" hidden>
+      <div class="ticket-top">
+        <div class="date"><small id="p-mon"></small><b id="p-day"></b><small id="p-dow"></small></div>
+        <div class="ticket-main"><h2 id="p-title"></h2><p id="p-when"></p><p id="p-where"></p></div>
+      </div>
+      <p id="p-warn" class="warn" hidden></p>
+      <details><summary>예약 상세</summary><pre id="p-memo"></pre></details>
+      <div class="row">
+        <button id="cancel" class="ghost">취소</button>
+        <button id="save" class="primary">캘린더에 추가</button>
+      </div>
+    </section>
 
-  <section class="card">
-    <h2>다가오는 예약</h2>
+    <h3>다가오는 예약</h3>
     <ul id="list"></ul>
-    <details><summary>지난 예약</summary><ul id="past"></ul></details>
-  </section>
-
-</div>
-  <p class="hint foot"><a href="#" id="relink">폰 캘린더 연결 다시 보기</a><br>지금은 네이버 예약만 지원합니다. 네이버의 비공식 화면 구조를 읽기 때문에 네이버가 화면을 바꾸면 동작하지 않을 수 있습니다. 링크는 붙여넣을 때 한 번만 조회하며 저장하지 않습니다.</p>
+    <details class="past"><summary>지난 예약</summary><ul id="past"></ul></details>
+  </div>
+  <footer class="foot"><a href="#" id="relink">폰 캘린더 연결 설정</a>
+    <p>현재 네이버 예약만 지원해요. 네이버의 비공식 화면 구조를 읽기 때문에 바뀌면 동작하지 않을 수 있어요. 링크는 한 번만 조회하고 저장하지 않아요.</p></footer>
 </main>
 <script src="app.js"></script>
 </body>
