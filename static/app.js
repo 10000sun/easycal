@@ -129,6 +129,8 @@ function screen(setup) {
   $("relink").hidden = setup;
   if (!setup) { showAuto(); if (pending) { check(pending); pending = ""; } else readClipboard(false); }
 }
+// 아이폰 사파리(홈 화면 앱 아님)에서 구독하면 홈 화면 앱과 다른 캘린더가 된다
+$("ios-tip").hidden = !(/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone);
 $("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(false); };
 $("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
 

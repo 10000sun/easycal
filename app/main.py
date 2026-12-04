@@ -127,6 +127,8 @@ def feed(token: str):
     cal.add("prodid", "-//easycal//KR")
     cal.add("version", "2.0")
     cal.add("x-wr-calname", "이지캘 예약")
+    cal.add("refresh-interval", timedelta(hours=1), parameters={"VALUE": "DURATION"})  # 캘린더 앱에 1시간마다 새로 받으라고 알린다(앱이 따를 때만)
+    cal.add("x-published-ttl", "PT1H")
     for r in rows:
         ev = Event()
         ev.add("uid", f"easycal-{r['id']}@easycal")
