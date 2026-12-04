@@ -1,5 +1,9 @@
-fastapi
-uvicorn
-httpx
-icalendar
+# 테스트를 통과한 버전으로 고정한다(최신 fastapi 와 opentelemetry 버전이 어긋나 서버에서 500 이 난 적 있음)
+fastapi==0.165.1
+starlette==1.7.0
+pydantic==2.13.5
+opentelemetry-api==1.45.0
+uvicorn==0.54.0
+httpx==0.29.0
+icalendar==7.3.2
 pytest
