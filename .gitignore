@@ -1,0 +1,5 @@
+# 운영 데이터(일정·사용자)는 깃에 올리지 않는다
+data/
+__pycache__/
+.pytest_cache/
+.env

@@ -1,0 +1,114 @@
+const $ = (id) => document.getElementById(id);
+const LINK = /https:\/\/(naver\.me|booking\.naver\.com)\/\S+/;
+const DAYS = "일월화수목금토";
+let current = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts });
+  const body = r.status === 204 ? null : await r.json().catch(() => null);
+  if (!r.ok) throw new Error(body?.detail && typeof body.detail === "string" ? body.detail : "잠시 뒤 다시 시도해 주세요");
+  return body;
+}
+
+function say(text, err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
+
+function when(s, e) {
+  const d = new Date(s), t = (v) => v.slice(11, 16);
+  const day = `${d.getMonth() + 1}월 ${d.getDate()}일(${DAYS[d.getDay()]})`;
+  return `${day} ${t(s)}${e && e !== s ? ` ~ ${e.slice(0, 10) === s.slice(0, 10) ? t(e) : e.replace("T", " ")}` : ""}`;
+}
+
+async function check(text) {
+  const m = (text || "").match(LINK);
+  if (!m) return say("네이버 예약 공유 링크가 아닙니다", true);
+  localStorage.setItem("ec_last", m[0]);  // 같은 클립보드 링크로 반복 조회하지 않는다
+  say("예약 내용을 읽는 중…");
+  $("preview").hidden = true;
+  try {
+    show(await api("/api/naver/preview", { method: "POST", body: JSON.stringify({ text }) }));
+  } catch (e) { say(e.message, true); }
+}
+
+function show(ev) {
+  current = ev;
+  $("p-title").textContent = ev.title;
+  $("p-when").textContent = when(ev.start, ev.end);
+  $("p-where").textContent = ev.location ? "📍 " + ev.location : "";
+  $("p-memo").textContent = ev.memo;
+  $("p-warn").hidden = !ev.warning;
+  $("p-warn").textContent = ev.warning || "";
+  $("save").disabled = ev.duplicate;
+  $("save").textContent = ev.duplicate ? "이미 추가된 예약입니다" : "캘린더에 추가";
+  say(ev.duplicate ? "이미 추가된 예약입니다" : "내용을 확인하고 추가해 주세요");
+  $("preview").hidden = false;
+  $("preview").scrollIntoView({ behavior: "smooth" });
+}
+
+async function load() {
+  const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);  // 한국 시각 문자열과 비교
+  const all = await api("/api/events");
+  const fill = (ul, rows) => {
+    ul.replaceChildren(...rows.map((ev) => {
+      const li = document.createElement("li"), div = document.createElement("div");
+      const b = document.createElement("b"), small = document.createElement("small"), del = document.createElement("button");
+      b.textContent = ev.title;
+      small.textContent = when(ev.start, ev.end) + (ev.location ? " · " + ev.location : "");
+      del.textContent = "✕";
+      del.setAttribute("aria-label", ev.title + " 삭제");
+      del.onclick = async () => { if (confirm("이 일정을 삭제할까요?")) { await api(`/api/events/${ev.id}`, { method: "DELETE" }); load(); } };
+      div.append(b, small);
+      li.append(div, del);
+      return li;
+    }));
+    if (!rows.length) ul.innerHTML = '<li class="empty">없음</li>';
+  };
+  fill($("list"), all.filter((e) => e.end >= now));
+  fill($("past"), all.filter((e) => e.end < now).reverse());
+}
+
+async function readClipboard(manual) {
+  try {
+    const text = await navigator.clipboard.readText();
+    const m = text.match(LINK);
+    if (m && (manual || m[0] !== localStorage.getItem("ec_last"))) return check(text);
+    if (manual) say(m ? "" : "클립보드에 네이버 예약 링크가 없습니다", !m);
+  } catch {
+    // 아이폰 등은 버튼을 눌러야만 읽을 수 있다
+    if (manual) say("클립보드를 읽지 못했습니다. 아래 칸에 직접 붙여넣어 주세요", true);
+  }
+}
+
+$("paste").onclick = () => readClipboard(true);
+$("form").onsubmit = (e) => { e.preventDefault(); check($("link").value); };
+$("cancel").onclick = () => { $("preview").hidden = true; say(""); };
+$("save").onclick = async () => {
+  $("save").disabled = true;
+  try {
+    const { warning, status_code, duplicate, ...ev } = current;
+    await api("/api/events", { method: "POST", body: JSON.stringify(ev) });
+    $("preview").hidden = true;
+    $("link").value = "";
+    say("✅ 캘린더에 추가했습니다");
+    load();
+  } catch (e) { say(e.message, true); $("save").disabled = false; }
+};
+$("copy-ical").onclick = async () => {
+  try { await navigator.clipboard.writeText($("copy-ical").dataset.url); alert("주소를 복사했습니다"); }
+  catch { prompt("아래 주소를 복사하세요", $("copy-ical").dataset.url); }
+};
+
+// 앱으로 돌아올 때마다 클립보드를 확인한다(안드로이드 크롬은 한 번 허용하면 자동)
+document.addEventListener("visibilitychange", () => { if (!document.hidden) readClipboard(false); });
+
+(async () => {
+  const { ical } = await api("/api/me");
+  const webcal = ical.replace(/^https?:/, "webcal:");
+  $("webcal").href = webcal;
+  $("gcal").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal);
+  $("copy-ical").dataset.url = ical;
+  load();
+  const q = new URLSearchParams(location.search);  // 네이버 앱 '공유' → 이지캘(설치한 안드로이드 PWA)
+  const shared = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ");
+  if (shared) { history.replaceState(null, "", "/"); check(shared); } else readClipboard(false);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+})();
