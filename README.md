@@ -19,6 +19,14 @@ python -m pytest -q
 
 ## AWS Lightsail 배포
 
+**calmonis 서버에 함께 올리기(현재 방식):** 그 서버 SSH 에서
+```bash
+curl -fsSL https://raw.githubusercontent.com/10000sun/easycal/main/deploy/cohost.sh | bash
+```
+업데이트도 같은 명령. 데이터는 도커 볼륨 `easycal-data`.
+
+**새 서버에 단독으로 올리기:**
+
 1. Lightsail 인스턴스 생성(서울, Ubuntu, 가장 작은 요금제), 고정 IP 연결, 네트워킹에서 HTTPS(443) 포트 열기(HTTP 80 도 유지).
 2. 브라우저 SSH 접속 후:
    ```bash
