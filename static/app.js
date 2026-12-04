@@ -26,7 +26,8 @@ function time(s, e) { return s.slice(11, 16) + (e && e !== s ? ` – ${e.slice(0
 async function check(text) {
   const m = (text || "").match(LINK);
   if (!m) return say("네이버 예약 공유 링크가 아닙니다", true);
-  localStorage.setItem("ec_last", m[0]);  // 같은 클립보드 링크로 반복 조회하지 않는다
+  localStorage.setItem("ec_last", m[0]);
+  $("link").value = m[0];  // 같은 클립보드 링크로 반복 조회하지 않는다
   say("예약 내용을 읽는 중…");
   $("preview").hidden = true;
   try {
@@ -75,12 +76,19 @@ async function load() {
   fill($("past"), all.filter((e) => e.end < now).reverse());
 }
 
+// 권한을 이미 받은 브라우저(안드로이드 크롬)만 자동으로 읽는다. 아이폰 사파리는 읽을 때마다 '붙여넣기' 확인이 떠서 자동으로 읽지 않는다
+async function clipState() {
+  try { return (await navigator.permissions.query({ name: "clipboard-read" })).state; } catch { return "unsupported"; }
+}
+
 async function readClipboard(manual) {
+  if (!manual && (await clipState()) !== "granted") return;
   try {
     const text = await navigator.clipboard.readText();
     const m = text.match(LINK);
     if (m && (manual || m[0] !== localStorage.getItem("ec_last"))) return check(text);
     if (manual) say(m ? "" : "클립보드에 네이버 예약 링크가 없습니다", !m);
+    showAuto();
   } catch {
     // 아이폰 등은 버튼을 눌러야만 읽을 수 있다
     if (manual) say("클립보드를 읽지 못했습니다. 아래 칸에 직접 붙여넣어 주세요", true);
@@ -107,7 +115,11 @@ $("copy-ical").onclick = async () => {
 };
 
 // 앱으로 돌아올 때마다 클립보드를 확인한다(안드로이드 크롬은 한 번 허용하면 자동)
-document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").hidden) readClipboard(false); });
+// 앱으로 돌아와 화면이 포커스를 받을 때 읽는다(포커스 전에는 크롬도 읽기를 거절한다)
+addEventListener("focus", () => { if (!$("app").hidden) readClipboard(false); });
+
+async function showAuto() { $("auto").hidden = (await clipState()) !== "prompt"; }
+$("auto").onclick = () => readClipboard(true);  // 첫 읽기 때 크롬이 권한을 묻는다. 허용하면 다음부터 자동
 
 // 처음에는 폰 캘린더 연결 화면부터 보여 준다. 연결했다고 누르면 이 기기에 기억한다
 let pending = "";
@@ -115,7 +127,7 @@ function screen(setup) {
   $("setup").hidden = !setup;
   $("app").hidden = setup;
   $("relink").hidden = setup;
-  if (!setup) { if (pending) { check(pending); pending = ""; } else readClipboard(false); }
+  if (!setup) { showAuto(); if (pending) { check(pending); pending = ""; } else readClipboard(false); }
 }
 $("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(false); };
 $("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
