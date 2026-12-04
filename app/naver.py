@@ -48,7 +48,8 @@ def _fetch(url: str) -> httpx.Response:
         return _get(url)
     except httpx.TimeoutException:
         raise BookingError("네이버 응답이 늦습니다. 잠시 뒤 다시 시도해 주세요")
-    except httpx.HTTPError:
+    except httpx.HTTPError as e:
+        log.warning("네이버 요청 실패 %s: %s", type(e).__name__, e)  # url 에 token 이 있어 주소는 남기지 않는다
         raise BookingError("네이버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요")
 
 
