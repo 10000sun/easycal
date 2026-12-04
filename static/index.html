@@ -12,6 +12,17 @@
 <body>
 <header><h1>이지캘</h1><p>예약 링크를 복사하면 일정으로 바꿔 드려요</p></header>
 <main>
+  <section id="setup" class="card" hidden>
+    <h2>먼저 폰 캘린더를 연결해 주세요</h2>
+    <p class="hint">아래 주소를 구글·아이폰 캘린더에 <b>구독</b>으로 한 번 넣어 두면, 여기서 추가한 예약이 폰 캘린더에 자동으로 나타납니다(앱에 따라 반영까지 몇 시간 걸릴 수 있음). 주소는 비밀번호처럼 남에게 알려 주지 마세요.</p>
+    <div class="row">
+      <a id="webcal" class="btn ghost">아이폰</a>
+      <a id="gcal" class="btn ghost" target="_blank" rel="noopener">구글</a>
+      <button id="copy-ical" class="ghost">주소 복사</button>
+    </div>
+    <button id="start" class="primary wide">연결했어요, 시작하기</button>
+  </section>
+<div id="app" hidden>
   <section class="card">
     <button id="paste" class="primary">📋 복사한 링크 붙여넣기</button>
     <form id="form">
@@ -40,16 +51,8 @@
     <details><summary>지난 예약</summary><ul id="past"></ul></details>
   </section>
 
-  <section class="card">
-    <h2>폰 캘린더에 연결</h2>
-    <p class="hint">아래 주소를 구글·아이폰 캘린더에 <b>구독</b>으로 한 번 넣어 두면, 여기서 추가한 예약이 폰 캘린더에 자동으로 나타납니다(앱에 따라 반영까지 몇 시간 걸릴 수 있음). 주소는 비밀번호처럼 남에게 알려 주지 마세요.</p>
-    <div class="row">
-      <a id="webcal" class="btn ghost">아이폰</a>
-      <a id="gcal" class="btn ghost" target="_blank" rel="noopener">구글</a>
-      <button id="copy-ical" class="ghost">주소 복사</button>
-    </div>
-  </section>
-  <p class="hint foot">지금은 네이버 예약만 지원합니다. 네이버의 비공식 화면 구조를 읽기 때문에 네이버가 화면을 바꾸면 동작하지 않을 수 있습니다. 링크는 붙여넣을 때 한 번만 조회하며 저장하지 않습니다.</p>
+</div>
+  <p class="hint foot"><a href="#" id="relink">폰 캘린더 연결 다시 보기</a><br>지금은 네이버 예약만 지원합니다. 네이버의 비공식 화면 구조를 읽기 때문에 네이버가 화면을 바꾸면 동작하지 않을 수 있습니다. 링크는 붙여넣을 때 한 번만 조회하며 저장하지 않습니다.</p>
 </main>
 <script src="app.js"></script>
 </body>

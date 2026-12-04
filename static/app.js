@@ -98,7 +98,18 @@ $("copy-ical").onclick = async () => {
 };
 
 // 앱으로 돌아올 때마다 클립보드를 확인한다(안드로이드 크롬은 한 번 허용하면 자동)
-document.addEventListener("visibilitychange", () => { if (!document.hidden) readClipboard(false); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("app").hidden) readClipboard(false); });
+
+// 처음에는 폰 캘린더 연결 화면부터 보여 준다. 연결했다고 누르면 이 기기에 기억한다
+let pending = "";
+function screen(setup) {
+  $("setup").hidden = !setup;
+  $("app").hidden = setup;
+  $("relink").hidden = setup;
+  if (!setup) { if (pending) { check(pending); pending = ""; } else readClipboard(false); }
+}
+$("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(false); };
+$("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
 
 (async () => {
   const { ical } = await api("/api/me");
@@ -109,6 +120,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) read
   load();
   const q = new URLSearchParams(location.search);  // 네이버 앱 '공유' → 이지캘(설치한 안드로이드 PWA)
   const shared = [q.get("url"), q.get("text"), q.get("title")].filter(Boolean).join(" ");
-  if (shared) { history.replaceState(null, "", "/"); check(shared); } else readClipboard(false);
+  if (shared) { history.replaceState(null, "", "/"); pending = shared; }
+  screen(!localStorage.getItem("ec_linked"));
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 })();
