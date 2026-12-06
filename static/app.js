@@ -109,6 +109,40 @@ $("save").onclick = async () => {
     load();
   } catch (e) { say(e.message, true); $("save").disabled = false; }
 };
+// 코레일: 로그인 -> 승차권 목록 -> 하나씩 추가
+$("korail-open").onclick = () => { $("korail-sheet").hidden = false; $("k-id").focus(); };
+$("korail-cancel").onclick = () => { $("korail-sheet").hidden = true; };
+$("korail-close").onclick = () => { $("korail-result").hidden = true; };
+$("korail-form").onsubmit = async (e) => {
+  e.preventDefault();
+  $("korail-go").disabled = true;
+  $("korail-go").textContent = "가져오는 중…";
+  try {
+    const evs = await api("/api/korail/tickets", { method: "POST", body: JSON.stringify({ id: $("k-id").value.trim(), pw: $("k-pw").value }) });
+    $("korail-sheet").hidden = true;
+    say(evs.length ? "추가할 승차권을 골라 주세요" : "예매한 승차권이 없습니다");
+    $("korail-list").replaceChildren(...evs.map((ev) => {
+      const li = document.createElement("li"), div = document.createElement("div"), b = document.createElement("b"), small = document.createElement("small"), add = document.createElement("button");
+      div.className = "info"; b.className = "t"; small.className = "s"; add.className = "add";
+      b.textContent = ev.title;
+      small.textContent = time(ev.start, ev.end) + " · " + ev.memo.split("\n")[0];
+      const done = () => { add.disabled = true; add.textContent = "추가됨"; };
+      add.textContent = "추가";
+      if (ev.duplicate) done();
+      add.onclick = async () => {
+        add.disabled = true;
+        try { const { duplicate, ...body } = ev; await api("/api/events", { method: "POST", body: JSON.stringify(body) }); done(); load(); }
+        catch (err) { say(err.message, true); add.disabled = false; }
+      };
+      div.append(b, small);
+      li.append(dateBlock(ev.start), div, add);
+      return li;
+    }));
+    $("korail-result").hidden = !evs.length;
+    if (evs.length) $("korail-result").scrollIntoView({ behavior: "smooth" });
+  } catch (err) { alert(err.message); }
+  finally { $("k-pw").value = ""; $("korail-go").disabled = false; $("korail-go").textContent = "가져오기"; }
+};
 $("copy-ical").onclick = async () => {
   try { await navigator.clipboard.writeText($("copy-ical").dataset.url); alert("주소를 복사했습니다"); }
   catch { prompt("아래 주소를 복사하세요", $("copy-ical").dataset.url); }

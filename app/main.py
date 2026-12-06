@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from icalendar import Calendar, Event
 from pydantic import BaseModel, Field, field_validator
 
-from . import db, naver
+from . import db, korail, naver
 
 COOKIE = "ec_key"
 KST = naver.KST
@@ -84,6 +84,24 @@ async def naver_preview(body: LinkIn, uid=Depends(current_user)):
     with db.connect() as con:
         ev["duplicate"] = bool(_exists(con, uid, ev["source_uid"]))
     return ev
+
+
+class KorailIn(BaseModel):
+    id: str = Field(min_length=1, max_length=100)
+    pw: str = Field(min_length=1, max_length=100)
+
+
+@app.post("/api/korail/tickets")
+async def korail_tickets(body: KorailIn, uid=Depends(current_user)):
+    """코레일 승차권 목록 -> 일정 미리보기 목록. 비밀번호는 이 요청에서만 쓰고 버린다."""
+    try:
+        evs = await run_in_threadpool(korail.fetch, body.id, body.pw)
+    except korail.KorailError as e:
+        raise HTTPException(422, str(e))
+    with db.connect() as con:
+        for ev in evs:
+            ev["duplicate"] = bool(_exists(con, uid, ev["source_uid"]))
+    return evs
 
 
 @app.get("/api/events")

@@ -16,6 +16,18 @@
   <span><b>홈 화면에 추가하고 쓰세요</b><small>앱처럼 열리고 캘린더 연결이 안 꼬여요</small></span>
   <button id="install-btn">추가</button>
 </div>
+<div id="korail-sheet" class="sheet" hidden>
+  <form id="korail-form" class="sheet-box">
+    <b>코레일톡 로그인</b>
+    <p>로그인해서 예매한 승차권 목록만 가져오고 바로 로그아웃해요. 비밀번호는 저장하지 않아요.</p>
+    <label for="k-id" class="sr">회원번호·전화번호·이메일</label>
+    <input id="k-id" autocomplete="username" placeholder="회원번호 · 휴대폰번호 · 이메일" required>
+    <label for="k-pw" class="sr">비밀번호</label>
+    <input id="k-pw" type="password" autocomplete="current-password" placeholder="비밀번호" required>
+    <p class="fine">코레일의 공식 기능이 아니라 코레일톡 앱 방식을 흉내 내 조회해요. 코레일이 앱을 바꾸면 멈출 수 있고, 약관상 계정 제재 가능성이 있어요.</p>
+    <div class="row"><button type="button" id="korail-cancel" class="ghost">취소</button><button id="korail-go" class="primary">가져오기</button></div>
+  </form>
+</div>
 <div id="ios-guide" class="sheet" hidden>
   <div class="sheet-box">
     <b>아이폰은 두 번만 누르면 돼요</b>
@@ -55,6 +67,7 @@
         <button aria-label="확인">→</button>
       </form>
     </section>
+    <button id="korail-open" class="source"><span class="ico k">🚆</span><span><b>코레일 승차권 가져오기</b><small>코레일톡 계정으로 불러와요</small></span><em>›</em></button>
     <p id="msg" role="status" aria-live="polite"></p>
 
     <section id="preview" class="ticket" hidden>
@@ -70,12 +83,18 @@
       </div>
     </section>
 
+    <section id="korail-result" class="ticket" hidden>
+      <h2>코레일 승차권</h2>
+      <ul id="korail-list"></ul>
+      <button id="korail-close" class="ghost wide">닫기</button>
+    </section>
+
     <h3>다가오는 예약</h3>
     <ul id="list"></ul>
     <details class="past"><summary>지난 예약</summary><ul id="past"></ul></details>
   </div>
   <footer class="foot"><a href="#" id="relink">폰 캘린더 연결 설정</a>
-    <p>현재 네이버 예약만 지원해요. 네이버의 비공식 화면 구조를 읽기 때문에 바뀌면 동작하지 않을 수 있어요. 링크는 한 번만 조회하고 저장하지 않아요.</p></footer>
+    <p>네이버 예약 링크와 코레일 승차권을 지원해요. 둘 다 공식 기능이 아닌 방식으로 읽어서, 상대 서비스가 바뀌면 멈출 수 있어요. 링크와 비밀번호는 저장하지 않아요.</p></footer>
 </main>
 <script src="app.js"></script>
 </body>

@@ -36,10 +36,10 @@ button { transition: transform .1s, opacity .2s; }
 /* 메인 */
 .hero { background: var(--ink); color: #fff; border-radius: 28px; padding: 28px 22px 22px; margin-top: 12px; }
 .hero h1 { color: #fff; } .hero p { color: #a9abb3; margin: 0 0 22px; font-size: 15px; } .hero p b { color: #fff; font-weight: 600; }
-form { display: flex; gap: 8px; margin-top: 10px; }
+#form { display: flex; gap: 8px; margin-top: 10px; }
 input { flex: 1; min-width: 0; font: inherit; font-size: 16px; color: #fff; background: #2a2d34; border: 0; border-radius: 14px; padding: 0 16px; height: 50px; outline: none; }
 input::placeholder { color: #7d808a; } input:focus { box-shadow: 0 0 0 2px var(--accent); }
-form button { width: 50px; height: 50px; border-radius: 14px; background: #2a2d34; color: #fff; font-size: 20px; }
+#form button { width: 50px; height: 50px; border-radius: 14px; background: #2a2d34; color: #fff; font-size: 20px; }
 #msg { margin: 14px 4px 0; font-size: 14px; color: var(--muted); min-height: 1.5em; } #msg.err { color: #e5371b; }
 
 .ticket { background: var(--card); border-radius: 24px; padding: 20px; margin-top: 10px; box-shadow: 0 10px 30px -12px rgba(22,24,29,.18); animation: up .3s ease; }
@@ -79,3 +79,13 @@ li.empty { justify-content: center; color: var(--muted); font-size: 14px; paddin
 .sheet-box > b { font-size: 19px; } .sheet-box ol { padding-left: 20px; line-height: 2; } .sheet-box p { color: var(--muted); font-size: 14px; }
 .share { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; color: #2f6bff; }
 .share svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.source { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--card); border-radius: var(--r); padding: 16px; margin-top: 10px; }
+.source > span:nth-child(2) { flex: 1; } .source b { display: block; font-size: 16px; } .source small { color: var(--muted); font-size: 13px; }
+.source em { font-style: normal; font-size: 26px; color: #c4c2bc; } .ico.k { background: #eaf1ff; font-size: 22px; }
+.sheet-box input { display: block; width: 100%; height: 52px; margin: 0 0 10px; background: var(--bg); color: var(--ink); border: 1.5px solid var(--line); flex: none; }
+.sheet-box input::placeholder { color: #a3a19b; } .sheet-box .fine { font-size: 12px; color: #a3a19b; }
+#korail-result h2 { margin-bottom: 12px; } #korail-result li { background: var(--bg); }
+li button.add { background: var(--ink); color: #fff; width: auto; padding: 0 14px; font-size: 14px; font-weight: 700; }
+li button.add:disabled { background: none; color: var(--muted); opacity: 1; }
+.wide { display: flex; width: 100%; margin-top: 12px; }
