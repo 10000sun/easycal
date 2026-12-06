@@ -7,22 +7,25 @@
 <title>이지캘</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
+<!-- 아이폰은 시스템 글꼴(SF·애플 산돌고딕)을 쓰고, 그 외 기기만 비슷한 Pretendard 를 받는다 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="nav"><h1>이지캘</h1></header>
+<header class="nav">
+  <div class="hero-card"><img src="icons/icon-192.png" alt="" class="app-icon"><h1>이지캘</h1><p>네이버 예약 링크와 코레일 승차권을 캘린더 일정으로 바꿔 줍니다. 추가한 일정은 구독한 캘린더에 자동으로 표시됩니다.</p></div>
+</header>
 <main>
   <ul id="install" class="group" hidden>
-    <li class="cell"><span class="grow">홈 화면에 추가<small>앱처럼 열리고 캘린더 연결이 유지됩니다</small></span><button id="install-btn" class="bar-btn strong">추가</button></li>
+    <li class="cell"><i class="ic gray"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg></i><span class="grow">홈 화면에 추가<small>앱처럼 바로 열 수 있습니다</small></span><button id="install-btn" class="bar-btn strong">추가</button></li>
   </ul>
 
   <section id="setup" hidden>
-    <p class="sec-foot lead">추가한 예약은 구독한 캘린더에 표시됩니다. 처음 한 번만 연결하면 됩니다.</p>
-    <h2 class="sec">캘린더 구독</h2>
+        <h2 class="sec">캘린더 구독</h2>
     <ul class="group">
-      <li><a id="webcal" class="cell link-cell">iPhone 캘린더</a></li>
-      <li><a id="gcal" class="cell link-cell" target="_blank" rel="noopener">Google 캘린더</a></li>
-      <li><button id="copy-ical" class="cell link-cell">구독 주소 복사</button></li>
+      <li><a id="webcal" class="cell link-cell"><i class="ic red"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>iPhone 캘린더</a></li>
+      <li><a id="gcal" class="cell link-cell" target="_blank" rel="noopener"><i class="ic blue"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>Google 캘린더</a></li>
+      <li><button id="copy-ical" class="cell link-cell"><i class="ic gray"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></i>구독 주소 복사</button></li>
     </ul>
     <p class="sec-foot">구독 주소는 다른 사람에게 알려 주지 마세요. 캘린더 앱에 따라 반영까지 몇 시간 걸릴 수 있습니다.</p>
     <button id="start" class="btn-wide">완료</button>
@@ -31,9 +34,9 @@
   <div id="app" hidden>
     <h2 class="sec">일정 추가</h2>
     <ul class="group">
-      <li><button id="paste" class="cell action">복사한 링크 붙여넣기</button></li>
-      <li><form id="form" class="cell"><label for="link" class="sr">예약 링크</label><input id="link" type="url" inputmode="url" placeholder="네이버 예약 링크 직접 입력" autocomplete="off"><button class="bar-btn strong">확인</button></form></li>
-      <li><button id="korail-open" class="cell link-cell">코레일 승차권 불러오기</button></li>
+      <li><button id="paste" class="cell action"><i class="ic blue"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3.5h6V5M9 11h6M9 15h4"/></svg></i>복사한 링크 붙여넣기</button></li>
+      <li><form id="form" class="cell"><i class="ic green"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/></svg></i><label for="link" class="sr">예약 링크</label><input id="link" type="url" inputmode="url" placeholder="네이버 예약 링크 직접 입력" autocomplete="off"><button class="bar-btn strong">확인</button></form></li>
+      <li><button id="korail-open" class="cell link-cell"><i class="ic indigo"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12M9 20l-2 2M15 20l2 2M9 14h.01M15 14h.01"/></svg></i>코레일 승차권 불러오기</button></li>
     </ul>
     <p class="sec-foot">네이버 예약 앱에서 공유 → 링크 복사 후 돌아오면 됩니다. <button id="auto" class="inline" hidden>자동으로 읽기 켜기</button></p>
     <p id="msg" role="status" aria-live="polite"></p>
@@ -62,8 +65,8 @@
   <div id="settings">
   <h2 class="sec">설정</h2>
   <ul class="group">
-    <li><a href="#" id="relink" class="cell link-cell">캘린더 연결</a></li>
-    <li><a href="#" id="sc-open" class="cell link-cell">iPhone 공유 메뉴에 추가</a></li>
+    <li><a href="#" id="relink" class="cell link-cell"><i class="ic red"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>캘린더 연결</a></li>
+    <li><a href="#" id="sc-open" class="cell link-cell"><i class="ic blue"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></i>iPhone 공유 메뉴에 추가</a></li>
   </ul>
   <p class="sec-foot">네이버 예약과 코레일 승차권을 지원합니다. 두 서비스의 공식 기능이 아닌 방식으로 읽기 때문에, 상대 서비스가 바뀌면 동작하지 않을 수 있습니다. 링크와 비밀번호는 저장하지 않습니다.</p>
   </div>
