@@ -17,7 +17,6 @@ function openSheet(el) {
   document.body.classList.add("locked");  // 아이폰은 overflow:hidden 만으로 스크롤이 안 막혀 body 를 고정한다
   document.body.style.top = `-${scrollY}px`;
   el.hidden = false;
-  fitSheet();
 }
 function unlock() {
   if (document.querySelector(".sheet:not([hidden]):not(.closing)")) return;
@@ -33,14 +32,6 @@ function closeSheet(el) {
   el.addEventListener("animationend", () => { el.hidden = true; el.classList.remove("closing"); unlock(); }, { once: true });
 }
 document.querySelectorAll(".sheet").forEach((el) => el.addEventListener("click", (e) => { if (e.target === el) closeSheet(el); }));
-// 자판이 올라오면 보이는 영역(visualViewport)에 시트를 맞춰 자판 위에 놓는다
-function fitSheet() {
-  const vv = window.visualViewport;
-  if (!vv) return;
-  document.querySelectorAll(".sheet").forEach((el) => { el.style.top = vv.offsetTop + "px"; el.style.height = vv.height + "px"; });
-}
-window.visualViewport?.addEventListener("resize", fitSheet);
-window.visualViewport?.addEventListener("scroll", fitSheet);
 
 function say(text, err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
 
@@ -150,6 +141,8 @@ $("korail-cancel").onclick = () => { closeSheet($("korail-sheet")); };
 $("korail-close").onclick = () => { $("korail-result").hidden = true; };
 $("korail-form").onsubmit = async (e) => {
   e.preventDefault();
+  const empty = ["k-id", "k-pw"].find((id) => !$(id).value.trim());
+  if (empty) return $(empty).focus();  // 브라우저 기본 경고 말풍선 대신 빈 칸으로 보낸다
   $("korail-go").disabled = true;
   $("korail-go").textContent = "가져오는 중…";
   try {

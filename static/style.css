@@ -70,7 +70,7 @@ pre { white-space: pre-wrap; font: inherit; font-size: 15px; color: var(--sub); 
 .past summary { cursor: pointer; } .past summary::after { content: "보기"; color: var(--accent); } .past[open] summary::after { content: "접기"; }
 
 /* 시트 */
-.sheet { position: fixed; left: 0; right: 0; top: 0; height: 100%; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; z-index: 10; touch-action: none; }
+.sheet { position: fixed; left: 0; right: 0; top: 0; height: 100%; background: rgba(0,0,0,.5); display: flex; align-items: flex-end; z-index: 10; touch-action: none; }
 body.locked { position: fixed; left: 0; right: 0; overflow: hidden; }
 .sheet-box { width: 100%; max-height: 100%; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; background: var(--sheet); border-radius: var(--r) var(--r) 0 0; padding: 0 16px calc(env(safe-area-inset-bottom) + 24px); }
 .sheet-bar { position: sticky; top: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 0; margin-bottom: 8px; background: var(--sheet); font-size: 17px; }
@@ -105,3 +105,7 @@ code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; wo
 .link-cell::after, details summary::after { transition: transform .2s ease; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .sheet-box .group, .sheet-box .cell, .sheet-box .steps { background: var(--sheet-cell); }
+/* 입력칸이 있는 시트는 위쪽부터 채운다(아이폰 입력 시트처럼): 입력칸이 자판에 가리지 않아 화면이 밀리지 않는다 */
+.sheet.tall { align-items: stretch; padding-top: calc(env(safe-area-inset-top) + 12px); }
+.sheet.tall .sheet-box { max-height: none; }
+@media (prefers-color-scheme: dark) { .sheet { background: rgba(0,0,0,.6); } }
