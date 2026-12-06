@@ -158,7 +158,7 @@ async def shortcut(body: ShortcutIn):
             return {"ok": False, "message": "이미 추가된 예약입니다"}
         if body.save:
             _insert(con, row["user_id"], EventIn(**ev))
-            return {"ok": True, "message": f"✅ 추가했습니다\n{ev['title']}"}
+            return {"ok": True, "message": f"추가했습니다\n{ev['title']}"}
     lines = [ev["title"], _when(ev["start"], ev["end"]), ev["location"], ev["warning"] or "", "캘린더에 추가할까요?"]
     return {"ok": True, "message": "\n".join(x for x in lines if x)}
 

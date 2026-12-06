@@ -12,13 +12,29 @@ async function api(path, opts = {}) {
 
 function say(text, err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
 
-function dateBlock(s) {
-  const d = new Date(s), el = document.createElement("div");
-  el.className = "date";
-  el.append(...[`${d.getMonth() + 1}월`, d.getDate(), DAYS[d.getDay()] + "요일"].map((v, i) => {
-    const x = document.createElement(i === 1 ? "b" : "small"); x.textContent = v; return x;
-  }));
-  return el;
+function dayLabel(s) { const d = new Date(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`; }
+
+// 날짜별로 묶은 목록(캘린더 앱의 목록 보기처럼). action(ev) 은 오른쪽 버튼
+function agenda(ul, rows, action, empty) {
+  const out = [];
+  let day = "";
+  for (const ev of rows) {
+    if (ev.start.slice(0, 10) !== day) {
+      day = ev.start.slice(0, 10);
+      const h = document.createElement("li"); h.className = "day"; h.textContent = dayLabel(ev.start); out.push(h);
+    }
+    const li = document.createElement("li"), t = document.createElement("span"), info = document.createElement("span");
+    const b = document.createElement("b"), small = document.createElement("small");
+    li.className = "ev"; t.className = "time"; info.className = "grow";
+    t.innerHTML = `${ev.start.slice(11, 16)}<br><small>${ev.end.slice(11, 16)}</small>`;
+    b.textContent = ev.title;
+    small.textContent = ev.location || "";
+    info.append(b, small);
+    li.append(t, info, action(ev));
+    out.push(li);
+  }
+  ul.replaceChildren(...out);
+  if (!rows.length) ul.innerHTML = `<li class="empty">${empty}</li>`;
 }
 
 function time(s, e) { return s.slice(11, 16) + (e && e !== s ? ` – ${e.slice(0, 10) === s.slice(0, 10) ? e.slice(11, 16) : e.replace("T", " ")}` : ""); }
@@ -38,15 +54,13 @@ async function check(text) {
 function show(ev) {
   current = ev;
   $("p-title").textContent = ev.title;
-  const blk = dateBlock(ev.start).children;
-  [$("p-mon").textContent, $("p-day").textContent, $("p-dow").textContent] = [...blk].map((x) => x.textContent);
-  $("p-when").textContent = time(ev.start, ev.end);
-  $("p-where").textContent = ev.location || "";
+  $("p-when").textContent = `${dayLabel(ev.start)} ${time(ev.start, ev.end)}`;
+  $("p-where").textContent = ev.location || "-";
   $("p-memo").textContent = ev.memo;
   $("p-warn").hidden = !ev.warning;
   $("p-warn").textContent = ev.warning || "";
   $("save").disabled = ev.duplicate;
-  $("save").textContent = ev.duplicate ? "이미 추가된 예약입니다" : "캘린더에 추가";
+  $("save").textContent = ev.duplicate ? "추가됨" : "추가";
   say(ev.duplicate ? "이미 추가된 예약입니다" : "내용을 확인하고 추가해 주세요");
   $("preview").hidden = false;
   $("preview").scrollIntoView({ behavior: "smooth" });
@@ -55,25 +69,14 @@ function show(ev) {
 async function load() {
   const now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);  // 한국 시각 문자열과 비교
   const all = await api("/api/events");
-  const fill = (ul, rows) => {
-    ul.replaceChildren(...rows.map((ev) => {
-      const li = document.createElement("li"), div = document.createElement("div");
-      div.className = "info";
-      const b = document.createElement("b"), small = document.createElement("small"), del = document.createElement("button");
-      b.className = "t"; small.className = "s";
-      b.textContent = ev.title;
-      small.textContent = time(ev.start, ev.end) + (ev.location ? " · " + ev.location : "");
-      del.textContent = "✕";
-      del.setAttribute("aria-label", ev.title + " 삭제");
-      del.onclick = async () => { if (confirm("이 일정을 삭제할까요?")) { await api(`/api/events/${ev.id}`, { method: "DELETE" }); load(); } };
-      div.append(b, small);
-      li.append(dateBlock(ev.start), div, del);
-      return li;
-    }));
-    if (!rows.length) ul.innerHTML = `<li class="empty">${ul.id === "list" ? "아직 추가한 예약이 없어요" : "없음"}</li>`;
+  const del = (ev) => {
+    const b = document.createElement("button");
+    b.className = "bar-btn danger"; b.textContent = "삭제"; b.setAttribute("aria-label", ev.title + " 삭제");
+    b.onclick = async () => { if (confirm("이 일정을 삭제할까요?")) { await api(`/api/events/${ev.id}`, { method: "DELETE" }); load(); } };
+    return b;
   };
-  fill($("list"), all.filter((e) => e.end >= now));
-  fill($("past"), all.filter((e) => e.end < now).reverse());
+  agenda($("list"), all.filter((e) => e.end >= now), del, "예정된 일정이 없습니다");
+  agenda($("past"), all.filter((e) => e.end < now).reverse(), del, "없음");
 }
 
 // 권한을 이미 받은 브라우저(안드로이드 크롬)만 자동으로 읽는다. 아이폰 사파리는 읽을 때마다 '붙여넣기' 확인이 떠서 자동으로 읽지 않는다
@@ -105,7 +108,7 @@ $("save").onclick = async () => {
     await api("/api/events", { method: "POST", body: JSON.stringify(ev) });
     $("preview").hidden = true;
     $("link").value = "";
-    say("✅ 캘린더에 추가했습니다");
+    say("추가했습니다");
     load();
   } catch (e) { say(e.message, true); $("save").disabled = false; }
 };
@@ -121,11 +124,9 @@ $("korail-form").onsubmit = async (e) => {
     const evs = await api("/api/korail/tickets", { method: "POST", body: JSON.stringify({ id: $("k-id").value.trim(), pw: $("k-pw").value }) });
     $("korail-sheet").hidden = true;
     say(evs.length ? "추가할 승차권을 골라 주세요" : "예매한 승차권이 없습니다");
-    $("korail-list").replaceChildren(...evs.map((ev) => {
-      const li = document.createElement("li"), div = document.createElement("div"), b = document.createElement("b"), small = document.createElement("small"), add = document.createElement("button");
-      div.className = "info"; b.className = "t"; small.className = "s"; add.className = "add";
-      b.textContent = ev.title;
-      small.textContent = time(ev.start, ev.end) + " · " + ev.memo.split("\n")[0];
+    agenda($("korail-list"), evs, (ev) => {
+      const add = document.createElement("button");
+      add.className = "bar-btn strong";
       const done = () => { add.disabled = true; add.textContent = "추가됨"; };
       add.textContent = "추가";
       if (ev.duplicate) done();
@@ -134,10 +135,8 @@ $("korail-form").onsubmit = async (e) => {
         try { const { duplicate, ...body } = ev; await api("/api/events", { method: "POST", body: JSON.stringify(body) }); done(); load(); }
         catch (err) { say(err.message, true); add.disabled = false; }
       };
-      div.append(b, small);
-      li.append(dateBlock(ev.start), div, add);
-      return li;
-    }));
+      return add;
+    }, "");
     $("korail-result").hidden = !evs.length;
     if (evs.length) $("korail-result").scrollIntoView({ behavior: "smooth" });
   } catch (err) { alert(err.message); }
@@ -166,7 +165,7 @@ let pending = "";
 function screen(setup) {
   $("setup").hidden = !setup;
   $("app").hidden = setup;
-  $("relink").hidden = setup;
+  $("settings").hidden = setup;
   if (!setup) { showAuto(); if (pending) { check(pending); pending = ""; } else readClipboard(false); }
 }
 // 홈 화면 앱이 아니면(그냥 링크로 열었으면) 설치 안내를 띄운다. 안드로이드는 설치 창을 바로, 아이폰은 방법 안내(웹에서 직접 설치 불가)
