@@ -89,3 +89,8 @@ li.empty { justify-content: center; color: var(--muted); font-size: 14px; paddin
 li button.add { background: var(--ink); color: #fff; width: auto; padding: 0 14px; font-size: 14px; font-weight: 700; }
 li button.add:disabled { background: none; color: var(--muted); opacity: 1; }
 .wide { display: flex; width: 100%; margin-top: 12px; }
+
+.guide { max-height: 88vh; overflow: auto; } .guide ol { display: block; line-height: 1.7; font-size: 14px; padding-left: 20px; }
+.guide li { display: list-item; background: none; padding: 0; border-radius: 0; margin-bottom: 8px; }
+code { font-family: ui-monospace, monospace; font-size: 12.5px; background: var(--bg); padding: 1px 5px; border-radius: 6px; word-break: break-all; }
+.key { display: flex; gap: 8px; align-items: center; } .key code { flex: 1; padding: 12px; font-size: 13px; } .key button { min-height: 44px; padding: 0 14px; }

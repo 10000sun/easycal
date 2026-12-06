@@ -143,6 +143,12 @@ $("korail-form").onsubmit = async (e) => {
   } catch (err) { alert(err.message); }
   finally { $("k-pw").value = ""; $("korail-go").disabled = false; $("korail-go").textContent = "가져오기"; }
 };
+$("sc-open").onclick = (e) => { e.preventDefault(); $("sc-sheet").hidden = false; };
+$("sc-close").onclick = () => { $("sc-sheet").hidden = true; };
+$("sc-copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("sc-key").textContent); $("sc-copy").textContent = "복사됨"; }
+  catch { prompt("아래 키를 복사하세요", $("sc-key").textContent); }
+};
 $("copy-ical").onclick = async () => {
   try { await navigator.clipboard.writeText($("copy-ical").dataset.url); alert("주소를 복사했습니다"); }
   catch { prompt("아래 주소를 복사하세요", $("copy-ical").dataset.url); }
@@ -180,7 +186,9 @@ $("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(fals
 $("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
 
 (async () => {
-  const { ical } = await api("/api/me");
+  const { ical, shortcut_key } = await api("/api/me");
+  $("sc-key").textContent = shortcut_key;
+  $("sc-url").textContent = location.origin + "/api/shortcut";
   const webcal = ical.replace(/^https?:/, "webcal:");
   $("webcal").href = webcal;
   $("gcal").href = "https://calendar.google.com/calendar/r?cid=" + encodeURIComponent(webcal);

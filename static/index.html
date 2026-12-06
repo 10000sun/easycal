@@ -28,6 +28,25 @@
     <div class="row"><button type="button" id="korail-cancel" class="ghost">취소</button><button id="korail-go" class="primary">가져오기</button></div>
   </form>
 </div>
+<div id="sc-sheet" class="sheet" hidden>
+  <div class="sheet-box guide">
+    <b>아이폰 공유 메뉴에 이지캘 넣기</b>
+    <p>네이버 예약에서 <b>공유 → 이지캘에 추가</b>만 누르면 확인 후 바로 저장돼요. 단축어 앱에서 한 번만 만들면 됩니다.</p>
+    <div class="key"><code id="sc-key"></code><button id="sc-copy" class="ghost">키 복사</button></div>
+    <p class="fine">이 키로 내 캘린더에 일정을 추가할 수 있어요. 남에게 알려 주지 마세요.</p>
+    <ol>
+      <li><b>단축어</b> 앱 → <b>+</b> → 이름을 <b>이지캘에 추가</b>로</li>
+      <li>위쪽 이름 옆 <b>ⓘ(세부 사항)</b> → <b>공유 시트에서 보기</b> 켜기</li>
+      <li><b>URL 콘텐츠 가져오기</b> 추가<br>· URL: <code id="sc-url"></code><br>· 방법 <b>POST</b>, 요청 본문 <b>JSON</b><br>· 필드 <b>텍스트</b> <code>key</code> = 위에서 복사한 키<br>· 필드 <b>텍스트</b> <code>text</code> = <b>단축어 입력</b></li>
+      <li><b>사전에서 값 가져오기</b> → 키 <code>message</code></li>
+      <li><b>알림 보기</b> → 내용에 <b>사전 값</b>, <b>취소 버튼 표시</b> 켜기</li>
+      <li>3번 동작을 길게 눌러 <b>복제</b> → 맨 아래로 옮기고 필드 <b>부울</b> <code>save</code> = <b>참</b> 추가</li>
+      <li>다시 <b>사전에서 값 가져오기</b>(<code>message</code>) → <b>알림 보기</b></li>
+    </ol>
+    <p class="fine">다 만들면 네이버 예약 앱에서 공유 → 목록 맨 아래 <b>작업 편집</b>에서 이지캘에 추가를 위로 올려 두면 편해요.</p>
+    <button id="sc-close" class="primary">닫기</button>
+  </div>
+</div>
 <div id="ios-guide" class="sheet" hidden>
   <div class="sheet-box">
     <b>아이폰은 두 번만 누르면 돼요</b>
@@ -93,7 +112,7 @@
     <ul id="list"></ul>
     <details class="past"><summary>지난 예약</summary><ul id="past"></ul></details>
   </div>
-  <footer class="foot"><a href="#" id="relink">폰 캘린더 연결 설정</a>
+  <footer class="foot"><a href="#" id="relink">폰 캘린더 연결 설정</a> · <a href="#" id="sc-open">아이폰 공유 메뉴에 넣기</a>
     <p>네이버 예약 링크와 코레일 승차권을 지원해요. 둘 다 공식 기능이 아닌 방식으로 읽어서, 상대 서비스가 바뀌면 멈출 수 있어요. 링크와 비밀번호는 저장하지 않아요.</p></footer>
 </main>
 <script src="app.js"></script>

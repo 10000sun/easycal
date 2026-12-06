@@ -69,10 +69,14 @@ def _exists(con, uid, source_uid):
 
 @app.get("/api/me")
 def me(request: Request, uid=Depends(current_user)):
+    base = os.environ.get("PUBLIC_URL", "").rstrip("/") or str(request.base_url).rstrip("/")
     with db.connect() as con:
         tok = con.execute("SELECT ical FROM users WHERE id=?", (uid,)).fetchone()["ical"]
-    base = os.environ.get("PUBLIC_URL", "").rstrip("/") or str(request.base_url).rstrip("/")
-    return {"ical": f"{base}/ical/{tok}.ics"}
+        row = con.execute("SELECT key FROM shortcut_keys WHERE user_id=?", (uid,)).fetchone()
+        if not row:
+            con.execute("INSERT INTO shortcut_keys(user_id,key) VALUES(?,?)", (uid, secrets.token_urlsafe(24)))
+            row = con.execute("SELECT key FROM shortcut_keys WHERE user_id=?", (uid,)).fetchone()
+    return {"ical": f"{base}/ical/{tok}.ics", "shortcut_key": row["key"]}
 
 
 @app.post("/api/naver/preview")
@@ -116,10 +120,47 @@ def add_event(e: EventIn, uid=Depends(current_user)):
     with db.connect() as con:
         if _exists(con, uid, e.source_uid):
             raise HTTPException(409, "이미 추가된 예약입니다")
-        cur = con.execute(
-            'INSERT INTO events(user_id,source_uid,title,start,"end",location,lat,lng,memo,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
-            (uid, e.source_uid, e.title, e.start, max(e.start, e.end), e.location, e.lat, e.lng, e.memo, now()))
-        return {"id": cur.lastrowid}
+        return {"id": _insert(con, uid, e)}
+
+
+def _insert(con, uid, e: EventIn):
+    return con.execute(
+        'INSERT INTO events(user_id,source_uid,title,start,"end",location,lat,lng,memo,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)',
+        (uid, e.source_uid, e.title, e.start, max(e.start, e.end), e.location, e.lat, e.lng, e.memo, now())).lastrowid
+
+
+class ShortcutIn(BaseModel):
+    key: str = Field(max_length=100)
+    text: str = Field(max_length=2000)
+    save: bool = False
+
+
+def _when(s, e):
+    d = datetime.fromisoformat(s)
+    end = e[11:] if e[:10] == s[:10] else e.replace("T", " ")
+    return f"{d.month}월 {d.day}일({'월화수목금토일'[d.weekday()]}) {s[11:]}–{end}"
+
+
+@app.post("/api/shortcut")
+async def shortcut(body: ShortcutIn):
+    """아이폰 단축어(공유 메뉴)용: save=false 면 확인 문구, true 면 저장. 단축어가 그대로 보여 주도록 늘 message 로 답한다.
+    키는 주소가 아니라 본문으로 받는다(접속 로그에 남지 않게)."""
+    with db.connect() as con:
+        row = con.execute("SELECT user_id FROM shortcut_keys WHERE key=?", (body.key,)).fetchone()
+    if not row:
+        return {"ok": False, "message": "단축어 키가 맞지 않습니다. 이지캘 앱에서 키를 다시 복사해 주세요"}
+    try:
+        ev = await run_in_threadpool(naver.preview, body.text)
+    except naver.BookingError as e:
+        return {"ok": False, "message": str(e)}
+    with db.connect() as con:
+        if _exists(con, row["user_id"], ev["source_uid"]):
+            return {"ok": False, "message": "이미 추가된 예약입니다"}
+        if body.save:
+            _insert(con, row["user_id"], EventIn(**ev))
+            return {"ok": True, "message": f"✅ 추가했습니다\n{ev['title']}"}
+    lines = [ev["title"], _when(ev["start"], ev["end"]), ev["location"], ev["warning"] or "", "캘린더에 추가할까요?"]
+    return {"ok": True, "message": "\n".join(x for x in lines if x)}
 
 
 @app.delete("/api/events/{eid}", status_code=204)

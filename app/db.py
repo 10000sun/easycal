@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS events(
   location TEXT NOT NULL DEFAULT '', lat REAL, lng REAL, memo TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL);
 CREATE UNIQUE INDEX IF NOT EXISTS events_source ON events(user_id, source_uid) WHERE source_uid IS NOT NULL;
 CREATE INDEX IF NOT EXISTS events_start ON events(user_id, start);
+-- 아이폰 단축어용 비밀 키(사람마다 하나). 일정 추가 권한이 있어 구독 주소(ical)와 따로 둔다
+CREATE TABLE IF NOT EXISTS shortcut_keys(user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, key TEXT NOT NULL UNIQUE);
 """
 
 

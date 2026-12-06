@@ -181,3 +181,21 @@ def test_api_flow(fake, tmp_path, monkeypatch):
             assert other.get("/api/events").json() == []
         eid = c.get("/api/events").json()[0]["id"]
         assert c.delete(f"/api/events/{eid}").status_code == 204
+
+
+def test_shortcut(fake, tmp_path, monkeypatch):
+    monkeypatch.setenv("EASYCAL_DB", str(tmp_path / "t.db"))
+    monkeypatch.setenv("EASYCAL_SECURE", "0")
+    from app.main import app
+    fake[0][DATA] = ok(html(state()))
+    with TestClient(app) as c:
+        key = c.get("/api/me").json()["shortcut_key"]
+        assert c.get("/api/me").json()["shortcut_key"] == key
+        assert c.post("/api/shortcut", json={"key": "x", "text": SHARE}).json()["ok"] is False
+        r = c.post("/api/shortcut", json={"key": key, "text": SHARE}).json()
+        assert r["ok"] and "12월 5일(토) 14:00–14:30" in r["message"] and "추가할까요" in r["message"]
+        assert c.get("/api/events").json() == []
+        assert c.post("/api/shortcut", json={"key": key, "text": SHARE, "save": True}).json()["ok"]
+        assert len(c.get("/api/events").json()) == 1
+        assert c.post("/api/shortcut", json={"key": key, "text": SHARE, "save": True}).json()["message"] == "이미 추가된 예약입니다"
+        assert "공유 링크가 아닙니다" in c.post("/api/shortcut", json={"key": key, "text": "hi"}).json()["message"]
