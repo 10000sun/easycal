@@ -81,3 +81,25 @@ code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; wo
 .share { display: inline-flex; align-items: center; gap: 2px; color: var(--accent); }
 .share svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* 애니메이션: iOS 와 비슷한 감속 곡선. 요소가 보이게 될 때마다 다시 재생된다 */
+:root { --ease: cubic-bezier(.32, .72, 0, 1); }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes dim-in { from { background-color: transparent; } }
+@keyframes dim-out { to { background-color: transparent; } }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.sheet:not([hidden]) { animation: dim-in .3s ease; }
+.sheet:not([hidden]) .sheet-box { animation: sheet-in .45s var(--ease); }
+.sheet.closing { animation: dim-out .3s ease forwards; }
+.sheet.closing .sheet-box { animation: sheet-out .3s var(--ease) forwards; }
+#setup:not([hidden]), #app:not([hidden]), #settings:not([hidden]) { animation: fade-in .35s ease; }
+#preview:not([hidden]), #korail-result:not([hidden]), #install:not([hidden]) { animation: rise .4s var(--ease); }
+#msg:not(:empty) { animation: fade-in .25s ease; }
+.agenda .ev { animation: fade-in .3s ease; }
+.cell, .bar-btn, .btn-wide { transition: background-color .2s ease, opacity .2s ease, transform .15s ease; }
+.btn-wide:active { transform: scale(.98); opacity: .85; }
+.bar-btn:active, .inline:active { opacity: .5; }
+.link-cell::after, details summary::after { transition: transform .2s ease; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

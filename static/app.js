@@ -10,6 +10,13 @@ async function api(path, opts = {}) {
   return body;
 }
 
+// 시트는 내려가는 애니메이션이 끝난 뒤에 숨긴다(올라오는 건 CSS 가 처리)
+function closeSheet(el) {
+  if (el.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.hidden = true; return; }
+  el.classList.add("closing");
+  el.addEventListener("animationend", () => { el.hidden = true; el.classList.remove("closing"); }, { once: true });
+}
+
 function say(text, err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
 
 function dayLabel(s) { const d = new Date(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${DAYS[d.getDay()]}요일`; }
@@ -114,7 +121,7 @@ $("save").onclick = async () => {
 };
 // 코레일: 로그인 -> 승차권 목록 -> 하나씩 추가
 $("korail-open").onclick = () => { $("korail-sheet").hidden = false; $("k-id").focus(); };
-$("korail-cancel").onclick = () => { $("korail-sheet").hidden = true; };
+$("korail-cancel").onclick = () => { closeSheet($("korail-sheet")); };
 $("korail-close").onclick = () => { $("korail-result").hidden = true; };
 $("korail-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -122,7 +129,7 @@ $("korail-form").onsubmit = async (e) => {
   $("korail-go").textContent = "가져오는 중…";
   try {
     const evs = await api("/api/korail/tickets", { method: "POST", body: JSON.stringify({ id: $("k-id").value.trim(), pw: $("k-pw").value }) });
-    $("korail-sheet").hidden = true;
+    closeSheet($("korail-sheet"));
     say(evs.length ? "추가할 승차권을 골라 주세요" : "예매한 승차권이 없습니다");
     agenda($("korail-list"), evs, (ev) => {
       const add = document.createElement("button");
@@ -143,7 +150,7 @@ $("korail-form").onsubmit = async (e) => {
   finally { $("k-pw").value = ""; $("korail-go").disabled = false; $("korail-go").textContent = "가져오기"; }
 };
 $("sc-open").onclick = (e) => { e.preventDefault(); $("sc-sheet").hidden = false; };
-$("sc-close").onclick = () => { $("sc-sheet").hidden = true; };
+$("sc-close").onclick = () => { closeSheet($("sc-sheet")); };
 $("sc-copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("sc-key").textContent); $("sc-copy").textContent = "복사됨"; }
   catch { prompt("아래 키를 복사하세요", $("sc-key").textContent); }
@@ -179,7 +186,7 @@ $("install-btn").onclick = async () => {
   if (installEvt) { installEvt.prompt(); if ((await installEvt.userChoice).outcome === "accepted") $("install").hidden = true; installEvt = null; }
   else $("ios-guide").hidden = false;
 };
-$("ios-close").onclick = () => { $("ios-guide").hidden = true; };
+$("ios-close").onclick = () => { closeSheet($("ios-guide")); };
 
 $("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(false); };
 $("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
