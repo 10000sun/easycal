@@ -96,7 +96,7 @@ code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; wo
 .sheet.closing { animation: dim-out .3s ease forwards; }
 .sheet.closing .sheet-box { animation: sheet-out .3s var(--ease) forwards; }
 #setup:not([hidden]), #app:not([hidden]), #settings:not([hidden]) { animation: fade-in .35s ease; }
-#preview:not([hidden]), #korail-result:not([hidden]), #install:not([hidden]) { animation: rise .4s var(--ease); }
+#preview:not([hidden]), #korail-form:not([hidden]), #korail-result:not([hidden]), #install:not([hidden]) { animation: rise .4s var(--ease); }
 #msg:not(:empty) { animation: fade-in .25s ease; }
 .agenda .ev { animation: fade-in .3s ease; }
 .cell, .bar-btn, .btn-wide { transition: background-color .2s ease, opacity .2s ease, transform .15s ease; }
@@ -105,7 +105,4 @@ code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; wo
 .link-cell::after, details summary::after { transition: transform .2s ease; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .sheet-box .group, .sheet-box .cell, .sheet-box .steps { background: var(--sheet-cell); }
-/* 입력칸이 있는 시트는 위쪽부터 채운다(아이폰 입력 시트처럼): 입력칸이 자판에 가리지 않아 화면이 밀리지 않는다 */
-.sheet.tall { align-items: stretch; padding-top: calc(env(safe-area-inset-top) + 12px); }
-.sheet.tall .sheet-box { max-height: none; }
 @media (prefers-color-scheme: dark) { .sheet { background: rgba(0,0,0,.6); } }

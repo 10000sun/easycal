@@ -136,8 +136,8 @@ $("save").onclick = async () => {
   } catch (e) { say(e.message, true); $("save").disabled = false; }
 };
 // 코레일: 로그인 -> 승차권 목록 -> 하나씩 추가
-$("korail-open").onclick = () => { openSheet($("korail-sheet")); $("k-id").focus(); };
-$("korail-cancel").onclick = () => { closeSheet($("korail-sheet")); };
+$("korail-open").onclick = () => { $("korail-form").hidden = false; $("k-id").focus(); };
+$("korail-cancel").onclick = () => { $("korail-form").hidden = true; };
 $("korail-close").onclick = () => { $("korail-result").hidden = true; };
 $("korail-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -147,7 +147,7 @@ $("korail-form").onsubmit = async (e) => {
   $("korail-go").textContent = "가져오는 중…";
   try {
     const evs = await api("/api/korail/tickets", { method: "POST", body: JSON.stringify({ id: $("k-id").value.trim(), pw: $("k-pw").value }) });
-    closeSheet($("korail-sheet"));
+    $("korail-form").hidden = true;
     say(evs.length ? "추가할 승차권을 골라 주세요" : "예매한 승차권이 없습니다");
     agenda($("korail-list"), evs, (ev) => {
       const add = document.createElement("button");

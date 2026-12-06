@@ -41,6 +41,16 @@
       <li><button id="korail-open" class="cell link-cell"><i class="ic indigo"><svg viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/></svg></i>코레일 승차권 불러오기</button></li>
     </ul>
     <p class="sec-foot">네이버 예약 앱에서 공유 → 링크 복사 후 돌아오면 됩니다. <button id="auto" class="inline" hidden>자동으로 읽기 켜기</button></p>
+    <!-- 코레일 로그인: 팝업 대신 화면 안에 펼친다(아이폰 자판과 겹치지 않게 일반 문서 흐름으로) -->
+    <form id="korail-form" hidden novalidate>
+      <h2 class="sec">코레일톡 로그인</h2>
+      <ul class="group">
+      <li class="cell"><label for="k-id">아이디</label><input id="k-id" autocomplete="username" placeholder="회원번호, 휴대폰번호, 이메일" required></li>
+      <li class="cell"><label for="k-pw">비밀번호</label><input id="k-pw" type="password" autocomplete="current-password" placeholder="필수" required></li>
+    </ul>
+    <p class="sec-foot">예매한 승차권 목록만 조회하고 로그아웃합니다. 비밀번호는 저장하지 않습니다. 코레일 공식 기능이 아니므로 예고 없이 동작하지 않을 수 있으며, 약관에 따라 계정이 제한될 수 있습니다.</p>
+      <div class="actions"><button type="button" id="korail-cancel" class="btn-wide plain">취소</button><button id="korail-go" class="btn-wide">가져오기</button></div>
+    </form>
     <p id="msg" role="status" aria-live="polite"></p>
 
     <section id="preview" hidden>
@@ -73,16 +83,6 @@
   <p class="sec-foot">네이버 예약과 코레일 승차권을 지원합니다. 두 서비스의 공식 기능이 아닌 방식으로 읽기 때문에, 상대 서비스가 바뀌면 동작하지 않을 수 있습니다. 링크와 비밀번호는 저장하지 않습니다.</p>
   </div>
 </main>
-<div id="korail-sheet" class="sheet tall" hidden>
-  <form id="korail-form" class="sheet-box" novalidate>
-    <div class="sheet-bar"><button type="button" id="korail-cancel" class="bar-btn">취소</button><b>코레일톡 로그인</b><button id="korail-go" class="bar-btn strong">가져오기</button></div>
-    <ul class="group">
-      <li class="cell"><label for="k-id">아이디</label><input id="k-id" autocomplete="username" placeholder="회원번호, 휴대폰번호, 이메일" required></li>
-      <li class="cell"><label for="k-pw">비밀번호</label><input id="k-pw" type="password" autocomplete="current-password" placeholder="필수" required></li>
-    </ul>
-    <p class="sec-foot">예매한 승차권 목록만 조회하고 로그아웃합니다. 비밀번호는 저장하지 않습니다. 코레일 공식 기능이 아니므로 예고 없이 동작하지 않을 수 있으며, 약관에 따라 계정이 제한될 수 있습니다.</p>
-  </form>
-</div>
 <div id="sc-sheet" class="sheet" hidden>
   <div class="sheet-box guide">
     <div class="sheet-bar"><span></span><b>공유 메뉴에 추가</b><button id="sc-close" class="bar-btn strong">완료</button></div>
