@@ -10,12 +10,37 @@ async function api(path, opts = {}) {
   return body;
 }
 
-// 시트는 내려가는 애니메이션이 끝난 뒤에 숨긴다(올라오는 건 CSS 가 처리)
-function closeSheet(el) {
-  if (el.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.hidden = true; return; }
-  el.classList.add("closing");
-  el.addEventListener("animationend", () => { el.hidden = true; el.classList.remove("closing"); }, { once: true });
+// 시트: 열려 있는 동안 뒤 화면은 스크롤·터치가 안 되고, 바깥(어두운 곳)을 누르면 닫힌다
+let scrollY = 0;
+function openSheet(el) {
+  scrollY = window.scrollY;
+  document.body.classList.add("locked");  // 아이폰은 overflow:hidden 만으로 스크롤이 안 막혀 body 를 고정한다
+  document.body.style.top = `-${scrollY}px`;
+  el.hidden = false;
+  fitSheet();
 }
+function unlock() {
+  if (document.querySelector(".sheet:not([hidden]):not(.closing)")) return;
+  document.body.classList.remove("locked");
+  document.body.style.top = "";
+  window.scrollTo(0, scrollY);
+}
+// 내려가는 애니메이션이 끝난 뒤에 숨긴다
+function closeSheet(el) {
+  document.activeElement?.blur();  // 자판 내리기
+  if (el.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.hidden = true; unlock(); return; }
+  el.classList.add("closing");
+  el.addEventListener("animationend", () => { el.hidden = true; el.classList.remove("closing"); unlock(); }, { once: true });
+}
+document.querySelectorAll(".sheet").forEach((el) => el.addEventListener("click", (e) => { if (e.target === el) closeSheet(el); }));
+// 자판이 올라오면 보이는 영역(visualViewport)에 시트를 맞춰 자판 위에 놓는다
+function fitSheet() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  document.querySelectorAll(".sheet").forEach((el) => { el.style.top = vv.offsetTop + "px"; el.style.height = vv.height + "px"; });
+}
+window.visualViewport?.addEventListener("resize", fitSheet);
+window.visualViewport?.addEventListener("scroll", fitSheet);
 
 function say(text, err = false) { $("msg").textContent = text; $("msg").className = err ? "err" : ""; }
 
@@ -120,7 +145,7 @@ $("save").onclick = async () => {
   } catch (e) { say(e.message, true); $("save").disabled = false; }
 };
 // 코레일: 로그인 -> 승차권 목록 -> 하나씩 추가
-$("korail-open").onclick = () => { $("korail-sheet").hidden = false; $("k-id").focus(); };
+$("korail-open").onclick = () => { openSheet($("korail-sheet")); $("k-id").focus(); };
 $("korail-cancel").onclick = () => { closeSheet($("korail-sheet")); };
 $("korail-close").onclick = () => { $("korail-result").hidden = true; };
 $("korail-form").onsubmit = async (e) => {
@@ -149,7 +174,7 @@ $("korail-form").onsubmit = async (e) => {
   } catch (err) { alert(err.message); }
   finally { $("k-pw").value = ""; $("korail-go").disabled = false; $("korail-go").textContent = "가져오기"; }
 };
-$("sc-open").onclick = (e) => { e.preventDefault(); $("sc-sheet").hidden = false; };
+$("sc-open").onclick = (e) => { e.preventDefault(); openSheet($("sc-sheet")); };
 $("sc-close").onclick = () => { closeSheet($("sc-sheet")); };
 $("sc-copy").onclick = async () => {
   try { await navigator.clipboard.writeText($("sc-key").textContent); $("sc-copy").textContent = "복사됨"; }
@@ -184,7 +209,7 @@ addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt 
 addEventListener("appinstalled", () => { $("install").hidden = true; });
 $("install-btn").onclick = async () => {
   if (installEvt) { installEvt.prompt(); if ((await installEvt.userChoice).outcome === "accepted") $("install").hidden = true; installEvt = null; }
-  else $("ios-guide").hidden = false;
+  else openSheet($("ios-guide"));
 };
 $("ios-close").onclick = () => { closeSheet($("ios-guide")); };
 
