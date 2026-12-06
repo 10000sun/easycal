@@ -106,3 +106,6 @@ code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; wo
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .sheet-box .group, .sheet-box .cell, .sheet-box .steps { background: var(--sheet-cell); }
 @media (prefers-color-scheme: dark) { .sheet { background: rgba(0,0,0,.6); } }
+.back { width: 44px; height: 44px; margin: 0 0 12px; border-radius: 50%; background: var(--cell); display: grid; place-items: center; color: var(--text); }
+.back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.back:active { opacity: .5; }

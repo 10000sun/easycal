@@ -191,6 +191,7 @@ function screen(setup) {
   $("setup").hidden = !setup;
   $("app").hidden = setup;
   $("settings").hidden = setup;
+  $("back").hidden = !(setup && localStorage.getItem("ec_linked"));  // 처음 연결할 때는 돌아갈 곳이 없다
   if (!setup) { showAuto(); if (pending) { check(pending); pending = ""; } else readClipboard(false); }
 }
 // 홈 화면 앱이 아니면(그냥 링크로 열었으면) 설치 안내를 띄운다. 안드로이드는 설치 창을 바로, 아이폰은 방법 안내(웹에서 직접 설치 불가)
@@ -207,6 +208,7 @@ $("install-btn").onclick = async () => {
 $("ios-close").onclick = () => { closeSheet($("ios-guide")); };
 
 $("start").onclick = () => { localStorage.setItem("ec_linked", "1"); screen(false); };
+$("back").onclick = () => { screen(false); scrollTo(0, 0); };
 $("relink").onclick = (e) => { e.preventDefault(); screen(true); scrollTo(0, 0); };
 
 (async () => {
